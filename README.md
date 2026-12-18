@@ -7,7 +7,7 @@ written by an agent and checked by [zerolang](https://github.com/vercel-labs/zer
 > zerolang v0.13.0) to finish in a bounded number of steps and to read only inside its input and its own lookup table.
 
 ```js
-import { iban, codiceFiscale, email, jsonGuard } from 'zero-guard';
+import { iban, codiceFiscale, email, jsonGuard } from '@bedda/zero-guard';
 
 iban('IT60 X054 2811 1010 0000 0123 456');   // true
 codiceFiscale('RSSMRA85T10A562S');           // true
@@ -15,7 +15,7 @@ email('mario.rossi+roots@example.it');       // true
 jsonGuard(body, 32);                          // false if brackets are unbalanced or nest deeper than 32 (run before JSON.parse)
 ```
 
-Works in Node 22+, browsers, Vercel Functions and Vercel Edge (see below). No dependencies. `npm i zero-guard`.
+Works in Node 22+, browsers, Vercel Functions and Vercel Edge (see below). No dependencies. `npm i @bedda/zero-guard`.
 
 ## Why
 
@@ -110,11 +110,11 @@ npm run redos            # the table above
 Vercel Edge cannot compile wasm from bytes at run time. Import the module files instead and pass them in (the import form follows Vercel's Edge docs; this repo's tests do not run on the Edge runtime):
 
 ```js
-import luhnWasm from 'zero-guard/wasm/luhn.wasm?module';
-import { createGuard } from 'zero-guard';
+import luhnWasm from '@bedda/zero-guard/wasm/luhn.wasm?module';
+import { createGuard } from '@bedda/zero-guard';
 const guard = createGuard({ luhn: luhnWasm });   // pass only the modules you use
 ```
 
 ## Status
 
-0.1.0, published 18 Dec 2026 on npm as `zero-guard`. License: Apache-2.0 (see [NOTICE](NOTICE)).
+0.1.0, published 18 Dec 2026 on npm as `@bedda/zero-guard`. License: Apache-2.0 (see [NOTICE](NOTICE)).
