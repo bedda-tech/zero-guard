@@ -1,0 +1,30 @@
+; utf8(ptr, len) -> 1 if the bytes are well-formed UTF-8 (no overlongs, no surrogates, nothing above U+10FFFF), else 0. Empty input -> 1.
+01 05 7f                                    ; locals: 2 = i, 3 = c, 4 = need, 5 = lo, 6 = hi
+20 01 45 04 40 41 01 0f 0b                  ; if len == 0 { return 1 }
+03 40                                       ; loop
+20 00 20 02 6a 2d 00 00 21 03               ; c = ptr[i]
+20 04 45 04 40                              ; if need == 0 {
+20 03 41 80 01 49 45 04 40                  ;   if !(c <u 0x80) {
+20 03 41 c2 01 6b 41 1e 49 04 40            ;     if (c - 0xc2) <u 30 {                 c2..df: one continuation
+41 01 21 04 41 80 01 21 05 41 bf 01 21 06   ;       need = 1; lo = 0x80; hi = 0xbf
+05                                          ;     } else {
+20 03 41 e0 01 6b 41 10 49 04 40            ;       if (c - 0xe0) <u 16 {               e0..ef: two continuations
+41 02 21 04                                 ;         need = 2
+20 03 41 e0 01 46 04 7f 41 a0 01 05 41 80 01 0b 21 05   ;   lo = (c == 0xe0) ? 0xa0 : 0x80
+20 03 41 ed 01 46 04 7f 41 9f 01 05 41 bf 01 0b 21 06   ;   hi = (c == 0xed) ? 0x9f : 0xbf
+05                                          ;       } else {
+20 03 41 f0 01 6b 41 05 49 45 04 40 41 00 0f 0b   ;   if !((c - 0xf0) <u 5) { return 0 }   ; f0..f4: three continuations
+41 03 21 04                                 ;         need = 3
+20 03 41 f0 01 46 04 7f 41 90 01 05 41 80 01 0b 21 05   ;   lo = (c == 0xf0) ? 0x90 : 0x80
+20 03 41 f4 01 46 04 7f 41 8f 01 05 41 bf 01 0b 21 06   ;   hi = (c == 0xf4) ? 0x8f : 0xbf
+0b                                          ;       }
+0b                                          ;     }
+0b                                          ;   }
+05                                          ; } else {
+20 03 20 05 49 20 03 20 06 4b 72 04 40 41 00 0f 0b   ;   if c <u lo || c >u hi { return 0 }
+20 04 41 01 6b 21 04                        ;   need = need - 1
+41 80 01 21 05 41 bf 01 21 06               ;   lo = 0x80; hi = 0xbf
+0b                                          ; }
+20 02 41 01 6a 22 02 20 01 49 0d 00         ; i = i + 1; if i <u len continue
+0b                                          ; end loop
+20 04 45 0f                                 ; return need == 0

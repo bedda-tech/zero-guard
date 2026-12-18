@@ -1,0 +1,55 @@
+{
+  "node": "v25.2.1",
+  "cpu": "GB10 (aarch64)",
+  "note": "wrapper included: string -> UTF-8 -> memory -> call",
+  "rows": [
+    {
+      "name": "luhn",
+      "zeroGuardPerSec": 1240240,
+      "referencePerSec": 11334277
+    },
+    {
+      "name": "iban",
+      "zeroGuardPerSec": 1003605,
+      "referencePerSec": 974704
+    },
+    {
+      "name": "codice fiscale",
+      "zeroGuardPerSec": 1350676,
+      "referencePerSec": 5941573
+    },
+    {
+      "name": "email",
+      "zeroGuardPerSec": 1530126,
+      "referencePerSec": 942191
+    },
+    {
+      "name": "gtin",
+      "zeroGuardPerSec": 1380576,
+      "referencePerSec": 8282379
+    },
+    {
+      "name": "utf8 (~536 bytes)",
+      "zeroGuardPerSec": 2340420,
+      "referencePerSec": 1619196
+    }
+  ],
+  "worstCaseFullInput4096": [
+    {
+      "name": "luhn, 4096 digits",
+      "microsecondsPerCall": 39.1
+    },
+    {
+      "name": "utf8, 4096 ASCII bytes",
+      "microsecondsPerCall": 4.3
+    },
+    {
+      "name": "json depth, 4096 bytes of brackets",
+      "microsecondsPerCall": 7
+    },
+    {
+      "name": "json depth, 4096 bytes in one string",
+      "microsecondsPerCall": 5.9
+    }
+  ]
+}

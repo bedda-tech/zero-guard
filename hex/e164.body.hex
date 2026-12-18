@@ -1,0 +1,15 @@
+; e164(ptr, len) -> 1 if the bytes are "+" then 8..15 digits, the first not 0 (E.164 shape, no spaces; no per-country validity), else 0.
+01 03 7f                                    ; locals: 2 = i, 3 = c
+20 01 41 09 49 04 40 41 00 0f 0b            ; if len <u 9 { return 0 }
+20 01 41 10 4b 04 40 41 00 0f 0b            ; if len >u 16 { return 0 }
+03 40                                       ; loop
+20 00 20 02 6a 2d 00 00 21 03               ; c = ptr[i]
+20 02 45 04 40                              ; if i == 0 {
+20 03 41 2b 47 04 40 41 00 0f 0b            ;   if c != '+' { return 0 }
+05                                          ; } else {
+20 03 41 30 6b 41 0a 49 45 04 40 41 00 0f 0b ;   if !((c - 48) <u 10) { return 0 }
+20 02 41 01 46 20 03 41 30 46 71 04 40 41 00 0f 0b   ; if i == 1 && c == '0' { return 0 }
+0b                                          ; }
+20 02 41 01 6a 22 02 20 01 49 0d 00         ; i = i + 1; if i <u len continue
+0b                                          ; end loop
+41 01 0f                                    ; return 1

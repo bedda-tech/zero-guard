@@ -1,0 +1,30 @@
+; zero-guard module container: the wasm32-core leaf template header from zerolang v0.13.0, unchanged.
+; One memory (1 page, max 1), exports "memory" and "leaf_main"(ptr: i32, len: i32) -> i32, function slot 256 bytes at 0x4f.
+0000: 00 61 73 6d 01 00 00 00                      ; \0asm, version 1
+0008: 01 87 80 80 80 00                            ; type section, padded size 7
+000e: 01 60 02 7f 7f 01 7f                         ; 1 type: (i32, i32) -> (i32)
+0015: 03 82 80 80 80 00                            ; function section, padded size 2
+001b: 01 00                                        ; 1 func: type 0
+001d: 05 84 80 80 80 00                            ; memory section, padded size 4
+0023: 01 01 01 01                                  ; 1 memory: min 1, max 1 page (64 KiB)
+0027: 07 96 80 80 80 00                            ; export section, padded size 22
+002d: 02                                           ; 2 exports
+002e: 06 6d 65 6d 6f 72 79 02 00                   ; "memory" -> memory 0
+0037: 09 6c 65 61 66 5f 6d 61 69 6e 00 00          ; "leaf_main" -> func 0
+0043: 0a 86 82 80 80 00 01                         ; code section, padded size 262, 1 body
+004a: 80 82 80 80 00                               ; func 0 body_size = 256 (padded u32 LEB128)
+; isbn10(ptr, len) -> 1 if the 10 bytes are an ISBN-10 (9 digits, then a digit or capital X) with sum((10 - i) * v_i) = 0 mod 11, else 0. No hyphens.
+01 03 7f                                    ; locals: 2 = i, 3 = sum, 4 = v
+20 01 41 0a 49 04 40 41 00 0f 0b            ; if len <u 10 { return 0 }
+20 01 41 0a 4b 04 40 41 00 0f 0b            ; if len >u 10 { return 0 }
+03 40                                       ; loop
+20 00 20 02 6a 2d 00 00 41 30 6b 21 04      ; v = ptr[i] - 48
+20 04 41 09 4b 04 40                        ; if v >u 9 {
+20 02 41 09 46 20 04 41 28 46 71 45 04 40 41 00 0f 0b   ;   if !(i == 9 && v == 40) { return 0 }   ; 'X' - 48 = 40
+41 0a 21 04                                 ;   v = 10
+0b                                          ; }
+20 03 20 04 41 0a 20 02 6b 6c 6a 21 03      ; sum = sum + v * (10 - i)
+20 02 41 01 6a 22 02 20 01 49 0d 00         ; i = i + 1; if i <u len continue
+0b                                          ; end loop
+20 03 41 0b 70 45 0f                        ; return (sum rem_u 11) == 0
+014e: 0b ; closing end of the 256-byte slot

@@ -1,0 +1,22 @@
+{
+  "ok": false,
+  "code": "memory-out-of-bounds",
+  "message": "memory access i32.load8_u (width 1, offset 0) is not proven within [ptr, ptr + len)",
+  "profile": "zerolang-wasm32-leaf-v1",
+  "target": "wasm32-core",
+  "leaf": {
+    "bytes": 7,
+    "sha256": "sha256:116bc6e4ef098ed89a2732882f4be0038688ef7f9de3595db8000a08004e7ade",
+    "funcIndex": null
+  },
+  "facts": null,
+  "oracle": {
+    "used": true,
+    "name": "builtin-wasm32",
+    "checked": 3
+  },
+  "offset": 3,
+  "bytesHex": "2d 00 00",
+  "violatedInvariant": "memory-bounds",
+  "disagreements": []
+}

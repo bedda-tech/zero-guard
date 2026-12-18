@@ -1,0 +1,4 @@
+; data section (after the slot): one active segment at address 0 holding the control-character table for odd positions, A..Z
+014f: 0b a0 80 80 80 00 01 00 41 00 0b 1a    ; data section, padded size 32; 1 segment, memory 0, offset 0, 26 bytes
+015b: 01 00 05 07 09 0d 0f 11 13 15 02 04 12 ; A B C D E F G H I J K L M
+0168: 14 0b 03 06 08 0c 0e 10 0a 16 19 18 17 ; N O P Q R S T U V W X Y Z

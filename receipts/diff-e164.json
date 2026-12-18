@@ -1,0 +1,12 @@
+{
+  "name": "e164",
+  "inputs": 1000000,
+  "seed": 20261218,
+  "accepted": 588486,
+  "rejected": 411514,
+  "disagreements": 0,
+  "explainedDifferences": {},
+  "samples": [],
+  "reference": "regex /^\\+[1-9][0-9]{7,14}$/",
+  "seconds": 1
+}

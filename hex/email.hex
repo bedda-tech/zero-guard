@@ -1,0 +1,80 @@
+; zero-guard module container: the wasm32-core leaf template header from zerolang v0.13.0, unchanged.
+; One memory (1 page, max 1), exports "memory" and "leaf_main"(ptr: i32, len: i32) -> i32, function slot 256 bytes at 0x4f.
+0000: 00 61 73 6d 01 00 00 00                      ; \0asm, version 1
+0008: 01 87 80 80 80 00                            ; type section, padded size 7
+000e: 01 60 02 7f 7f 01 7f                         ; 1 type: (i32, i32) -> (i32)
+0015: 03 82 80 80 80 00                            ; function section, padded size 2
+001b: 01 00                                        ; 1 func: type 0
+001d: 05 84 80 80 80 00                            ; memory section, padded size 4
+0023: 01 01 01 01                                  ; 1 memory: min 1, max 1 page (64 KiB)
+0027: 07 96 80 80 80 00                            ; export section, padded size 22
+002d: 02                                           ; 2 exports
+002e: 06 6d 65 6d 6f 72 79 02 00                   ; "memory" -> memory 0
+0037: 09 6c 65 61 66 5f 6d 61 69 6e 00 00          ; "leaf_main" -> func 0
+0043: 0a 86 82 80 80 00 01                         ; code section, padded size 262, 1 body
+004a: 80 82 80 80 00                               ; func 0 body_size = 256 (padded u32 LEB128)
+; email(ptr, len) -> 1 if the bytes are an ASCII email address of the form local@domain, else 0.
+;   local : 1..64 of A-Za-z0-9 and !#$%&'*+/=?^_`{|}~- plus ".", never starting or ending with ".", no "..", no quotes, no comments
+;   domain: at most 254, at least two dot-separated labels of 1..63 of A-Za-z0-9-, none starting or ending with "-",
+;           the last one letters only and at least 2 long. No IP literals, no internationalised names (the wrapper converts those first).
+; Character classes come from the 128-byte table in the data segment at address 0: 1 = local atom, 2 = letter or digit, 4 = letter.
+01 08 7f                                    ; locals: 2 = i, 3 = c, 4 = p (previous), 5 = at, 6 = n (run length), 7 = dots, 8 = alpha, 9 = k
+02 40                                       ; block $fail    (every `br_if` to it means: return 0; the code after `end` returns 0)
+20 01 45 0d 00                              ; if len == 0 { fail }
+03 40                                       ;   loop
+20 00 20 02 6a 2d 00 00 21 03               ; c = ptr[i]
+20 03 2d 00 00 21 09                        ; k = table[c]                      ; bytes >= 128 have class 0
+20 05 45 04 40                              ; if at == 0 {                                  local part
+20 03 41 c0 00 46 04 40                     ;   if c == '@' {
+20 06 45 20 04 41 2e 46 72 0d 03            ;     if n == 0 || p == '.' { fail }
+20 01 20 02 6b 41 01 6b 41 fe 01 4b 0d 03   ;     if (len - i - 1) >u 254 { fail }
+41 01 21 05 41 00 21 06 41 01 21 08         ;     at = 1; n = 0; alpha = 1
+05                                          ;   } else {
+20 03 41 2e 46 04 40                        ;     if c == '.' {
+20 06 45 20 04 41 2e 46 72 0d 04            ;       if n == 0 || p == '.' { fail }
+05                                          ;     } else {
+20 09 41 01 71 45 0d 04                     ;       if (k & 1) == 0 { fail }
+0b                                          ;     }
+20 06 41 01 6a 22 06 41 c0 00 4b 0d 03      ;     n = n + 1; if n >u 64 { fail }
+0b                                          ;   }
+05                                          ; } else {                                      domain
+20 03 41 2e 46 04 40                        ;   if c == '.' {
+20 06 45 20 04 41 2d 46 72 0d 03            ;     if n == 0 || p == '-' { fail }
+20 07 41 01 6a 21 07 41 00 21 06 41 01 21 08   ;   dots = dots + 1; n = 0; alpha = 1
+05                                          ;   } else {
+20 03 41 2d 46 04 40                        ;     if c == '-' {
+20 06 45 0d 04                              ;       if n == 0 { fail }
+41 00 21 08                                 ;       alpha = 0
+05                                          ;     } else {
+20 09 41 02 71 45 0d 04                     ;       if (k & 2) == 0 { fail }
+20 09 41 04 71 45 04 40 41 00 21 08 0b     ;       if (k & 4) == 0 { alpha = 0 }
+0b                                          ;     }
+20 06 41 01 6a 21 06                        ;     n = n + 1
+20 06 41 3f 4b 0d 03                        ;     if n >u 63 { fail }
+0b                                          ;   }
+0b                                          ; }
+20 03 21 04                                 ; p = c
+20 02 41 01 6a 22 02 20 01 49 0d 00         ; i = i + 1; if i <u len continue
+0b                                          ;   end loop
+20 05 20 07 41 00 47 71 20 06 41 02 4f 71 20 08 71 0f   ; return at & (dots != 0) & (n >=u 2) & alpha
+0b                                          ; end block $fail
+41 00 0f                                    ; return 0
+014e: 0b ; closing end of the 256-byte slot
+; data section (after the slot): one active segment at address 0, 256 bytes: character class of each byte value (0x80-0xff are all 0)
+014f: 0b 87 82 80 80 00 01 00 41 00 0b 80 02   ; data section, padded size 263; 1 segment, memory 0, offset 0, 256 bytes
+015c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0x00-0x0f
+016c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0x10-0x1f
+017c: 00 01 00 01 01 01 01 01 00 00 01 01 00 01 00 01   ; 0x20-0x2f  ! # $ % & ' * + - /
+018c: 03 03 03 03 03 03 03 03 03 03 00 00 00 01 00 01   ; 0x30-0x3f  digits = ?
+019c: 00 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07   ; 0x40-0x4f  @ A-O
+01ac: 07 07 07 07 07 07 07 07 07 07 07 00 00 00 01 01   ; 0x50-0x5f  P-Z ^ _
+01bc: 01 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07   ; 0x60-0x6f  ` a-o
+01cc: 07 07 07 07 07 07 07 07 07 07 07 01 01 01 01 00   ; 0x70-0x7f  p-z { | } ~
+01dc: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0x80-0x8f
+01ec: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0x90-0x9f
+01fc: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0xa0-0xaf
+020c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0xb0-0xbf
+021c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0xc0-0xcf
+022c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0xd0-0xdf
+023c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0xe0-0xef
+024c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ; 0xf0-0xff

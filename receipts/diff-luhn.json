@@ -1,0 +1,12 @@
+{
+  "name": "luhn",
+  "inputs": 1000000,
+  "seed": 20261218,
+  "accepted": 280572,
+  "rejected": 719428,
+  "disagreements": 0,
+  "explainedDifferences": {},
+  "samples": [],
+  "reference": "validator.js isLuhnNumber, plus its own preconditions: only digits, at least 2",
+  "seconds": 1.2
+}

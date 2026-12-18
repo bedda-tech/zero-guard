@@ -1,0 +1,10 @@
+zero-guard
+Copyright 2026 BeddaTech, LLC
+
+The container bytes at the start of every module (type, function, memory, export and code section headers and the
+256-byte function slot framing) are the `wasm32-core` template of zerolang v0.13.0, used unchanged:
+  zerolang, Copyright 2026 Vercel, Inc., Apache License 2.0, https://github.com/vercel-labs/zerolang
+The function bodies, data tables, the JavaScript wrapper and the tests are authored by BeddaTech.
+
+The `zero` command-line tool (zerolang v0.13.0) is used to validate, verify and run the modules. It is not part of this package.
+Reference implementations used only in tests: validator.js (MIT), ibantools (MIT), codice-fiscale-js (MIT).

@@ -1,0 +1,56 @@
+{
+  "regex": "/^([a-zA-Z0-9])(([\\-.]|[_]+)?([a-zA-Z0-9]+))*(@){1}[a-z0-9]+[.]{1}(([a-z]{2,3})|([a-z]{2,3}[.]{1}[a-z]{2,3}))$/",
+  "source": "OWASP Regular expression Denial of Service (ReDoS) page, \"evil email regex\"",
+  "node": "v25.2.1",
+  "growth": [
+    {
+      "chars": 21,
+      "regexMs": 2,
+      "regexFinished": true,
+      "zeroGuardMicroseconds": 1.37,
+      "sameAnswer": true
+    },
+    {
+      "chars": 23,
+      "regexMs": 9,
+      "regexFinished": true,
+      "zeroGuardMicroseconds": 0.37,
+      "sameAnswer": true
+    },
+    {
+      "chars": 25,
+      "regexMs": 35,
+      "regexFinished": true,
+      "zeroGuardMicroseconds": 0.36,
+      "sameAnswer": true
+    },
+    {
+      "chars": 27,
+      "regexMs": 139,
+      "regexFinished": true,
+      "zeroGuardMicroseconds": 0.35,
+      "sameAnswer": true
+    },
+    {
+      "chars": 29,
+      "regexMs": 572,
+      "regexFinished": true,
+      "zeroGuardMicroseconds": 0.55,
+      "sameAnswer": true
+    },
+    {
+      "chars": 31,
+      "regexMs": 2249,
+      "regexFinished": true,
+      "zeroGuardMicroseconds": 0.65,
+      "sameAnswer": true
+    }
+  ],
+  "fourKB": {
+    "bytes": 4096,
+    "regexFinished": false,
+    "regexKilledAfterMs": 10002,
+    "zeroGuardResult": false,
+    "zeroGuardMicrosecondsPerCall": 4.54
+  }
+}

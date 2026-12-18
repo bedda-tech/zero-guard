@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>zero-guard: validators that cannot hang</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#111;--mut:#666;--line:#ddd;--ok:#0a7a3d;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--fg:#eee;--mut:#999;--line:#2a2a2d;--ok:#4cc38a;--bad:#ff7b72}}
+body{font:15px/1.5 ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:760px;margin:2rem auto;padding:0 1rem}
+h1{font-size:1.5rem;margin:.2rem 0}p.sub{color:var(--mut);margin-top:0}
+.row{display:grid;grid-template-columns:9rem 1fr 4rem;gap:.5rem;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--line)}
+input{font:inherit;padding:.35rem .5rem;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
+.res{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+button{font:inherit;padding:.5rem .9rem;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+#redos{margin-top:1.5rem;padding:1rem;border:1px solid var(--line);border-radius:8px}
+code{font-family:ui-monospace,monospace;font-size:.9em}pre{white-space:pre-wrap}
+</style></head><body>
+<h1>zero-guard</h1>
+<p class="sub">Validators written as raw WebAssembly by an agent, verified by zerolang to terminate and stay in bounds. 335&ndash;604 bytes each. Everything below runs in your browser.</p>
+<div id="rows"></div>
+<div id="redos">
+  <strong>ReDoS, live.</strong> A regex from OWASP's ReDoS page against a string of <input id="n" type="number" value="26" min="10" max="4095" style="width:5rem;display:inline-block"> <code>a</code>s and a <code>!</code>.
+  The regex runs in a worker that is killed after 3 seconds; the page stays responsive either way.
+  <p><button id="go">Run both</button></p><pre id="out"></pre>
+</div>
+<script type="module">
+import g from '../src/index.js';
+const rows = [
+  ['Luhn', 'luhn', '4539 5787 6362 1486'], ['IBAN', 'iban', 'IT60 X054 2811 1010 0000 0123 456'], ['Codice fiscale', 'codiceFiscale', 'RSSMRA85T10A562S'],
+  ['E.164 phone', 'e164', '+39 333 123 4567'], ['Email', 'email', 'mario.rossi+roots@example.it'], ['JSON depth (max 8)', 'json', '{"a":[1,{"b":"]"}]}'],
+  ['GTIN / EAN', 'gtin', '4006381333931'], ['ISBN-10', 'isbn10', '0-306-40615-2'], ['Ticket code', 'ticketShape', 'K7M2QX'],
+];
+const root = document.getElementById('rows');
+const check = (fn, v) => fn === 'json' ? (() => { const d = g.jsonDepth(v); return [d >= 0 && d <= 8, d >= 0 ? `depth ${d}` : 'unbalanced']; })() : [g[fn](v), ''];
+for (const [label, fn, sample] of rows) {
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<label>${label}</label><input value="${sample.replace(/"/g, '&quot;')}" spellcheck="false"><span class="res"></span>`;
+  const input = row.querySelector('input'), res = row.querySelector('.res');
+  const update = () => { const [ok, note] = check(fn, input.value); res.className = 'res ' + (ok ? 'ok' : 'bad'); res.textContent = (ok ? 'valid' : 'no') + (note ? ' · ' + note : ''); res.title = note; };
+  input.addEventListener('input', update); update(); root.append(row);
+}
+const EVIL = '^([a-zA-Z0-9])(([\\-.]|[_]+)?([a-zA-Z0-9]+))*(@){1}[a-z0-9]+[.]{1}(([a-z]{2,3})|([a-z]{2,3}[.]{1}[a-z]{2,3}))$';
+document.getElementById('go').onclick = async () => {
+  const n = Math.min(4095, Math.max(10, Number(document.getElementById('n').value) || 26)); const s = 'a'.repeat(n) + '!';
+  const out = document.getElementById('out'); out.textContent = 'running...';
+  const gr = g.email(s); const t0 = performance.now(); for (let i = 0; i < 500; i++) g.email(s); const guardUs = ((performance.now() - t0) * 1000) / 500;
+  const blob = new Blob([`const t=performance.now();const r=new RegExp(${JSON.stringify(EVIL)}).test(${JSON.stringify(s)});postMessage({r,ms:performance.now()-t})`], { type: 'text/javascript' });
+  const w = new Worker(URL.createObjectURL(blob)); const t1 = performance.now();
+  const regex = await new Promise((res) => { const timer = setTimeout(() => { w.terminate(); res(`still running after ${((performance.now() - t1) / 1000).toFixed(1)} s, killed`); }, 3000); w.onmessage = (e) => { clearTimeout(timer); res(`${e.data.ms.toFixed(0)} ms`); }; });
+  out.textContent = `${n + 1} characters\nregex:      ${regex}\nzero-guard: ~${guardUs.toFixed(0)} µs per call, mean of 500 (result: ${gr})`;
+};
+</script></body></html>

@@ -1,0 +1,22 @@
+{
+  "ok": false,
+  "code": "unbounded-loop",
+  "message": "loop at offset 1 has no certified monotone induction variable with a wrap-safe back-edge guard",
+  "profile": "zerolang-wasm32-leaf-v1",
+  "target": "wasm32-core",
+  "leaf": {
+    "bytes": 9,
+    "sha256": "sha256:8a1506938ab8c2b01cd596f091b022cea58f51e50ab3d0bc7637d042b0fa21d2",
+    "funcIndex": null
+  },
+  "facts": null,
+  "oracle": {
+    "used": true,
+    "name": "builtin-wasm32",
+    "checked": 5
+  },
+  "offset": 1,
+  "bytesHex": "03 40",
+  "violatedInvariant": "bounded-loops",
+  "disagreements": []
+}

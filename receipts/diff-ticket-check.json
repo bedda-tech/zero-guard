@@ -1,0 +1,12 @@
+{
+  "name": "ticket-check",
+  "inputs": 1000000,
+  "seed": 20261218,
+  "accepted": 276570,
+  "rejected": 723430,
+  "disagreements": 0,
+  "explainedDifferences": {},
+  "samples": [],
+  "reference": "JS: alphabet lookup + weighted sum 1,3,5,7,9 mod 32",
+  "seconds": 0.8
+}

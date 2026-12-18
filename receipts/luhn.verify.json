@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "code": "verified",
+  "message": "verified 1 wasm32 function(s) under profile zerolang-wasm32-leaf-v1",
+  "profile": "zerolang-wasm32-leaf-v1",
+  "target": "wasm32-core",
+  "leaf": {
+    "bytes": 335,
+    "sha256": "sha256:5fd69d0576a1c98b6683cad98c66380dabbdf6c094d718639673b88c20d25608",
+    "funcIndex": 0
+  },
+  "facts": {
+    "bytes": 256,
+    "instructions": 215,
+    "locals": 5,
+    "loops": 1,
+    "boundedLoops": 1,
+    "calls": 0,
+    "memoryOps": 1,
+    "maxStackDepth": 2,
+    "usesSimd": false,
+    "writesMemory": false,
+    "memoryBytes": 65536
+  },
+  "oracle": {
+    "used": true,
+    "name": "builtin-wasm32",
+    "checked": 215
+  },
+  "offset": null,
+  "bytesHex": null,
+  "violatedInvariant": null,
+  "disagreements": []
+}

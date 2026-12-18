@@ -1,0 +1,14 @@
+{
+  "name": "email",
+  "inputs": 1000000,
+  "seed": 20261218,
+  "accepted": 385215,
+  "rejected": 614785,
+  "disagreements": 0,
+  "explainedDifferences": {
+    "punycode TLD (xn--...) accepted by validator.js, not by zero-guard": 8
+  },
+  "samples": [],
+  "reference": "validator.js isEmail({ allow_display_name: false, allow_utf8_local_part: false, require_tld: true, allow_ip_domain: false }) on printable ASCII without quotes",
+  "seconds": 2.9
+}

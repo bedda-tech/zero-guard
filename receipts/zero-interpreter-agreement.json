@@ -1,0 +1,72 @@
+{
+  "zero": "0.13.0",
+  "perClass": 60,
+  "modules": {
+    "luhn": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "iban": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "codice-fiscale": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "e164": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "ticket-shape": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "ticket-check": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "gtin": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "isbn10": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "utf8": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "json-depth": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    },
+    "email": {
+      "cases": 120,
+      "agree": 120,
+      "disagree": 0,
+      "samples": []
+    }
+  }
+}

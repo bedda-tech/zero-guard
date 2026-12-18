@@ -1,0 +1,49 @@
+; zero-guard module container: the wasm32-core leaf template header from zerolang v0.13.0, unchanged.
+; One memory (1 page, max 1), exports "memory" and "leaf_main"(ptr: i32, len: i32) -> i32, function slot 256 bytes at 0x4f.
+0000: 00 61 73 6d 01 00 00 00                      ; \0asm, version 1
+0008: 01 87 80 80 80 00                            ; type section, padded size 7
+000e: 01 60 02 7f 7f 01 7f                         ; 1 type: (i32, i32) -> (i32)
+0015: 03 82 80 80 80 00                            ; function section, padded size 2
+001b: 01 00                                        ; 1 func: type 0
+001d: 05 84 80 80 80 00                            ; memory section, padded size 4
+0023: 01 01 01 01                                  ; 1 memory: min 1, max 1 page (64 KiB)
+0027: 07 96 80 80 80 00                            ; export section, padded size 22
+002d: 02                                           ; 2 exports
+002e: 06 6d 65 6d 6f 72 79 02 00                   ; "memory" -> memory 0
+0037: 09 6c 65 61 66 5f 6d 61 69 6e 00 00          ; "leaf_main" -> func 0
+0043: 0a 86 82 80 80 00 01                         ; code section, padded size 262, 1 body
+004a: 80 82 80 80 00                               ; func 0 body_size = 256 (padded u32 LEB128)
+; json_depth(ptr, len) -> the deepest nesting of [] and {} outside string literals, or -1 if the brackets do not balance
+; or a string is left open. Counts depth and balance only; it does not match "[" with "}" and does not parse. Empty input -> 0.
+01 05 7f                                    ; locals: 2 = i, 3 = c, 4 = depth, 5 = max, 6 = state (0 normal, 1 in string, 2 after backslash)
+20 01 45 04 40 41 00 0f 0b                  ; if len == 0 { return 0 }
+03 40                                       ; loop
+20 00 20 02 6a 2d 00 00 21 03               ; c = ptr[i]
+20 06 45 04 40                              ; if state == 0 {
+20 03 41 22 46 04 40                        ;   if c == '"' {
+41 01 21 06                                 ;     state = 1
+05                                          ;   } else {
+20 03 41 df 01 71 21 03                     ;     c = c & 0xdf                    ; '[' and '{' both become 0x5b, ']' and '}' become 0x5d
+20 03 41 db 00 46 04 40                     ;     if c == 0x5b {
+20 04 41 01 6a 22 04 20 05 4b 04 40 20 04 21 05 0b   ;       depth = depth + 1; if depth >u max { max = depth }
+05                                          ;     } else {
+20 03 41 dd 00 46 04 40                     ;       if c == 0x5d {
+20 04 45 04 40 41 7f 0f 0b                  ;         if depth == 0 { return -1 }
+20 04 41 01 6b 21 04                        ;         depth = depth - 1
+0b                                          ;       }
+0b                                          ;     }
+0b                                          ;   }
+05                                          ; } else {                           inside a string
+20 06 41 02 46 04 40                        ;   if state == 2 {
+41 01 21 06                                 ;     state = 1
+05                                          ;   } else {
+20 03 41 dc 00 46 04 40 41 02 21 06         ;     if c == '\\' { state = 2 }
+05                                          ;     else {
+20 03 41 22 46 04 40 41 00 21 06 0b         ;       if c == '"' { state = 0 }
+0b                                          ;     }
+0b                                          ;   }
+0b                                          ; }
+20 02 41 01 6a 22 02 20 01 49 0d 00         ; i = i + 1; if i <u len continue
+0b                                          ; end loop
+20 04 20 06 72 04 7f 41 7f 05 20 05 0b 0f   ; return (depth | state) != 0 ? -1 : max
+014e: 0b ; closing end of the 256-byte slot

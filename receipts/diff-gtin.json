@@ -1,0 +1,12 @@
+{
+  "name": "gtin",
+  "inputs": 1000000,
+  "seed": 20261218,
+  "accepted": 491547,
+  "rejected": 508453,
+  "disagreements": 0,
+  "explainedDifferences": {},
+  "samples": [],
+  "reference": "validator.js isEAN (8, 13, 14) and isEAN(\"0\" + s) for 12-digit UPC-A",
+  "seconds": 1
+}

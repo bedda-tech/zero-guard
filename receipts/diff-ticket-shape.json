@@ -1,0 +1,12 @@
+{
+  "name": "ticket-shape",
+  "inputs": 1000000,
+  "seed": 20261218,
+  "accepted": 520232,
+  "rejected": 479768,
+  "disagreements": 0,
+  "explainedDifferences": {},
+  "samples": [],
+  "reference": "regex /^[A-HJ-NP-Z2-9]{6}$/",
+  "seconds": 0.7
+}

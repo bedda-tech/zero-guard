@@ -1,0 +1,15 @@
+{
+  "name": "iban",
+  "inputs": 1000000,
+  "seed": 20261218,
+  "accepted": 387842,
+  "rejected": 612158,
+  "disagreements": 0,
+  "explainedDifferences": {
+    "zero_guard_accepts_ibantools_rejects_unknown_country_or_bban_structure": 246964,
+    "ibantools_accepts_and_zero_guard_accepts": 140878
+  },
+  "samples": [],
+  "reference": "textbook ISO 13616 shape + mod-97 (BigInt); ibantools.isValidIBAN as a one-way check",
+  "seconds": 2.7
+}

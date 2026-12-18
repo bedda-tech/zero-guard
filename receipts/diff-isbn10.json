@@ -1,0 +1,12 @@
+{
+  "name": "isbn10",
+  "inputs": 1000000,
+  "seed": 20261218,
+  "accepted": 276717,
+  "rejected": 723283,
+  "disagreements": 0,
+  "explainedDifferences": {},
+  "samples": [],
+  "reference": "validator.js isISBN(s, 10), restricted to the 10-character unhyphenated form",
+  "seconds": 0.8
+}

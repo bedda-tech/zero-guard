@@ -1,0 +1,12 @@
+{
+  "name": "utf8",
+  "inputs": 1000000,
+  "seed": 20261218,
+  "accepted": 118679,
+  "rejected": 881321,
+  "disagreements": 0,
+  "explainedDifferences": {},
+  "samples": [],
+  "reference": "TextDecoder(\"utf-8\", { fatal: true })",
+  "seconds": 3
+}

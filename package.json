@@ -1,0 +1,29 @@
+{
+  "name": "zero-guard",
+  "version": "0.1.0",
+  "description": "Input validators written as raw WebAssembly bytes by an agent and verified by zerolang to terminate and stay in bounds: Luhn, IBAN, codice fiscale, E.164, email, JSON depth, UTF-8, GTIN, ISBN-10, ticket codes.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
+    "./wasm/*": "./wasm/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "wasm", "hex", "receipts", "LICENSE", "NOTICE", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node test/smoke.mjs",
+    "verify": "scripts/pack.sh",
+    "embed": "node scripts/embed.mjs",
+    "diff": "scripts/diff-all.sh",
+    "agree": "node test/zero-agree.mjs 60",
+    "redos": "node bench/redos.mjs",
+    "bench": "node bench/speed.mjs"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/bedda-tech/zero-guard.git" },
+  "keywords": ["validation", "validator", "iban", "luhn", "codice-fiscale", "redos", "webassembly", "zerolang", "edge", "vercel"]
+}
