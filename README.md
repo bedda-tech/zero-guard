@@ -15,7 +15,7 @@ email('mario.rossi+roots@example.it');       // true
 jsonGuard(body, 32);                          // false if brackets are unbalanced or nest deeper than 32 (run before JSON.parse)
 ```
 
-Works in Node 22+, browsers, Vercel Functions and Vercel Edge (see below). No dependencies. Not yet published.
+Works in Node 22+, browsers, Vercel Functions and Vercel Edge (see below). No dependencies. `npm i zero-guard`.
 
 ## Why
 
@@ -117,4 +117,4 @@ const guard = createGuard({ luhn: luhnWasm });   // pass only the modules you us
 
 ## Status
 
-0.1.0, not published. `private: true` stays in `package.json` until the owner approves a release. License: Apache-2.0 (see [NOTICE](NOTICE)).
+0.1.0, published 18 Dec 2026 on npm as `zero-guard`. License: Apache-2.0 (see [NOTICE](NOTICE)).
