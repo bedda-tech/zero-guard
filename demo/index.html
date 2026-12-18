@@ -1,50 +1,112 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>zero-guard: validators that cannot hang</title>
+<title>Try to hang it · zero-guard</title>
+<meta name="description" content="Race the OWASP evil email regex against zero-guard's email(): a validator whose bytes were verified to terminate on any input up to 4096 bytes.">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--fg:#111;--mut:#666;--line:#ddd;--ok:#0a7a3d;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--fg:#eee;--mut:#999;--line:#2a2a2d;--ok:#4cc38a;--bad:#ff7b72}}
-body{font:15px/1.5 ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:760px;margin:2rem auto;padding:0 1rem}
-h1{font-size:1.5rem;margin:.2rem 0}p.sub{color:var(--mut);margin-top:0}
-.row{display:grid;grid-template-columns:9rem 1fr 4rem;gap:.5rem;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--line)}
-input{font:inherit;padding:.35rem .5rem;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
-.res{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
-button{font:inherit;padding:.5rem .9rem;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
-#redos{margin-top:1.5rem;padding:1rem;border:1px solid var(--line);border-radius:8px}
-code{font-family:ui-monospace,monospace;font-size:.9em}pre{white-space:pre-wrap}
+:root{color-scheme:light dark;--bg:#fff;--fg:#111;--mut:#5f6368;--line:#d9dadc;--ok:#0a7a3d;--bad:#b3261e;--card:#f6f7f8}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--fg:#eee;--mut:#9aa0a6;--line:#2a2a2d;--ok:#4cc38a;--bad:#ff7b72;--card:#151517}}
+*{box-sizing:border-box}
+body{font:16px/1.45 ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:720px;margin:0 auto;padding:1rem}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem}p{margin:.4rem 0}.sub{color:var(--mut)}
+a{color:inherit}
+code,textarea,pre,.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+code{font-size:.88em}
+textarea,input[type=text]{width:100%;font-size:16px;padding:.55rem .6rem;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+textarea{height:6.5rem;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+button{font:inherit;min-height:44px;padding:.4rem .9rem;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.meta{font-size:.85rem;color:var(--mut)}
+.race{display:grid;grid-template-columns:1fr;gap:.6rem;margin:.6rem 0}
+@media(min-width:560px){.race{grid-template-columns:1fr 1fr}}
+.lane{border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;background:var(--card)}
+.lane h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 .2rem;font-weight:600}
+.big{font-size:1.9rem;font-weight:700;line-height:1.15}.num{font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tabs{display:flex;gap:.3rem;overflow-x:auto;margin-top:1.6rem;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap}
+.tabs button[aria-selected=true]{border-bottom-color:var(--fg);font-weight:600}
+.pane{padding:.7rem 0}.pane[hidden]{display:none}
+.row{display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap;margin-top:.5rem}
+.row .big{font-size:1.2rem}
+footer{margin-top:1.6rem;padding-top:.8rem;border-top:1px solid var(--line);font-size:.88rem;color:var(--mut)}
 </style></head><body>
-<h1>zero-guard</h1>
-<p class="sub">Validators written as raw WebAssembly by an agent, verified by zerolang to terminate and stay in bounds. 335&ndash;604 bytes each. Everything below runs in your browser.</p>
-<div id="rows"></div>
-<div id="redos">
-  <strong>ReDoS, live.</strong> A regex from OWASP's ReDoS page against a string of <input id="n" type="number" value="26" min="10" max="4095" style="width:5rem;display:inline-block"> <code>a</code>s and a <code>!</code>.
-  The regex runs in a worker that is killed after 3 seconds; the page stays responsive either way.
-  <p><button id="go">Run both</button></p><pre id="out"></pre>
+<h1>Try to hang it</h1>
+<p class="sub">Type or paste anything below. The <a href="https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS">OWASP "evil" email regex</a> and zero-guard's <code>email()</code> both check it, live, in your browser. The regex runs in a worker that is killed after 3 s, so this page cannot freeze.</p>
+
+<label for="inp" class="meta">Input to validate as an email</label>
+<textarea id="inp" spellcheck="false" autocapitalize="off" autocomplete="off">aaaaaaaaaaaaaaaaaaaaaaaaaa!</textarea>
+<div class="btns">
+  <button id="atk" class="primary">Load the attack string (4096 bytes)</button>
+  <button id="mid">26 a's + !</button>
+  <button id="good">A real address</button>
 </div>
+<div class="meta" id="len"></div>
+
+<div class="race">
+  <div class="lane"><h2>OWASP regex <span class="meta">(worker, killed at 3 s)</span></h2><div class="big num" id="rx">–</div><div class="meta" id="rxm"></div></div>
+  <div class="lane"><h2>zero-guard <code>email()</code></h2><div class="big num" id="zg">–</div><div class="meta" id="zgm"></div></div>
+</div>
+<p class="meta">The attack string is <code>aaaa…a!</code>: it nearly matches, so the regex tries every way to split the a's before failing. Each extra <code>a</code> roughly doubles the regex time: on the build machine 27 characters took about 0.15 s and 31 about 2 s (<a href="https://github.com/bedda-tech/zero-guard/blob/master/receipts/redos.json">receipts</a>); your device will differ. zero-guard returns <code>false</code> in microseconds at every length it accepts.</p>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-t="cf">Codice fiscale</button>
+  <button role="tab" aria-selected="false" data-t="iban">IBAN</button>
+  <button role="tab" aria-selected="false" data-t="tk">ticketCheck</button>
+</div>
+<div class="pane" data-p="cf"><input type="text" id="cf" value="RSSMRA85T10A562S" spellcheck="false" autocapitalize="characters" aria-label="codice fiscale"><div class="row"><span class="big" data-r="cf"></span><span class="meta" data-m="cf"></span></div><p class="meta">Shape, omocodia letters and the control character. Last character changed to X? It turns invalid.</p></div>
+<div class="pane" data-p="iban" hidden><input type="text" id="iban" value="IT60 X054 2811 1010 0000 0123 456" spellcheck="false" autocapitalize="characters" aria-label="IBAN"><div class="row"><span class="big" data-r="iban"></span><span class="meta" data-m="iban"></span></div><p class="meta">Shape and ISO 7064 mod 97. No per-country length table.</p></div>
+<div class="pane" data-p="tk" hidden><input type="text" id="tk" value="K7M2Q7" spellcheck="false" autocapitalize="characters" aria-label="ticket code"><div class="row"><span class="big" data-r="tk"></span><span class="meta" data-m="tk"></span></div><p class="meta">Six characters from <code>ABCDEFGHJKLMNPQRSTUVWXYZ23456789</code>; the sixth is <code>(1·v1+3·v2+5·v3+7·v4+9·v5) mod 32</code>.</p></div>
+
+<footer>
+<p><strong>What is and is not claimed.</strong> For any input of up to 4096 bytes, each validator was checked by <code>zero verify-wasm-leaf</code> (zerolang v0.13.0) to finish in a bounded number of steps and to read only inside its input and lookup table. Longer inputs are refused (<code>false</code>) before the module runs. The proof does not cover your wrapper code or the grammar a validator chose to accept.</p>
+<p><a href="https://github.com/bedda-tech/zero-guard">Source and receipts</a> · <code>npm i @bedda/zero-guard</code> · Apache-2.0</p>
+</footer>
+
 <script type="module">
 import g from '../src/index.js';
-const rows = [
-  ['Luhn', 'luhn', '4539 5787 6362 1486'], ['IBAN', 'iban', 'IT60 X054 2811 1010 0000 0123 456'], ['Codice fiscale', 'codiceFiscale', 'RSSMRA85T10A562S'],
-  ['E.164 phone', 'e164', '+39 333 123 4567'], ['Email', 'email', 'mario.rossi+roots@example.it'], ['JSON depth (max 8)', 'json', '{"a":[1,{"b":"]"}]}'],
-  ['GTIN / EAN', 'gtin', '4006381333931'], ['ISBN-10', 'isbn10', '0-306-40615-2'], ['Ticket code', 'ticketShape', 'K7M2QX'],
-];
-const root = document.getElementById('rows');
-const check = (fn, v) => fn === 'json' ? (() => { const d = g.jsonDepth(v); return [d >= 0 && d <= 8, d >= 0 ? `depth ${d}` : 'unbalanced']; })() : [g[fn](v), ''];
-for (const [label, fn, sample] of rows) {
-  const row = document.createElement('div'); row.className = 'row';
-  row.innerHTML = `<label>${label}</label><input value="${sample.replace(/"/g, '&quot;')}" spellcheck="false"><span class="res"></span>`;
-  const input = row.querySelector('input'), res = row.querySelector('.res');
-  const update = () => { const [ok, note] = check(fn, input.value); res.className = 'res ' + (ok ? 'ok' : 'bad'); res.textContent = (ok ? 'valid' : 'no') + (note ? ' · ' + note : ''); res.title = note; };
-  input.addEventListener('input', update); update(); root.append(row);
-}
+const $ = (id) => document.getElementById(id);
 const EVIL = '^([a-zA-Z0-9])(([\\-.]|[_]+)?([a-zA-Z0-9]+))*(@){1}[a-z0-9]+[.]{1}(([a-z]{2,3})|([a-z]{2,3}[.]{1}[a-z]{2,3}))$';
-document.getElementById('go').onclick = async () => {
-  const n = Math.min(4095, Math.max(10, Number(document.getElementById('n').value) || 26)); const s = 'a'.repeat(n) + '!';
-  const out = document.getElementById('out'); out.textContent = 'running...';
-  const gr = g.email(s); const t0 = performance.now(); for (let i = 0; i < 500; i++) g.email(s); const guardUs = ((performance.now() - t0) * 1000) / 500;
-  const blob = new Blob([`const t=performance.now();const r=new RegExp(${JSON.stringify(EVIL)}).test(${JSON.stringify(s)});postMessage({r,ms:performance.now()-t})`], { type: 'text/javascript' });
-  const w = new Worker(URL.createObjectURL(blob)); const t1 = performance.now();
-  const regex = await new Promise((res) => { const timer = setTimeout(() => { w.terminate(); res(`still running after ${((performance.now() - t1) / 1000).toFixed(1)} s, killed`); }, 3000); w.onmessage = (e) => { clearTimeout(timer); res(`${e.data.ms.toFixed(0)} ms`); }; });
-  out.textContent = `${n + 1} characters\nregex:      ${regex}\nzero-guard: ~${guardUs.toFixed(0)} µs per call, mean of 500 (result: ${gr})`;
+const WORKER = URL.createObjectURL(new Blob([`onmessage=e=>{const t=performance.now();const r=new RegExp(${JSON.stringify(EVIL)}).test(e.data);postMessage({r,ms:performance.now()-t})}`], { type: 'text/javascript' }));
+const fmtMs = (ms) => ms < 1 ? `${(ms * 1000).toFixed(0)} µs` : ms < 1000 ? `${ms.toFixed(0)} ms` : `${(ms / 1000).toFixed(2)} s`;
+
+let worker = null, tick = 0, timer = 0, debounce = 0, gen = 0;
+function stopRegex() { if (worker) worker.terminate(); worker = null; clearTimeout(timer); cancelAnimationFrame(tick); }
+
+function run() {
+  const s = $('inp').value, my = ++gen;
+  $('len').textContent = `${s.length} characters` + (s.length > 4096 ? ' · over 4096: zero-guard refuses it, so no proof is claimed past this point' : '');
+  // zero-guard side: mean of repeated calls, so µs are measurable
+  const reps = s.length > 1000 ? 200 : 1000; const res = g.email(s);
+  const t0 = performance.now(); for (let i = 0; i < reps; i++) g.email(s); const us = ((performance.now() - t0) * 1000) / reps;
+  $('zg').textContent = us < 1000 ? `${us.toFixed(1)} µs` : fmtMs(us / 1000);
+  $('zgm').innerHTML = `returned <b class="${res ? 'ok' : 'bad'}">${res}</b> · mean of ${reps} calls`;
+  // regex side
+  stopRegex();
+  const start = performance.now(); $('rx').className = 'big num'; $('rxm').textContent = 'running…';
+  worker = new Worker(WORKER); const w = worker;
+  const spin = () => { if (my === gen && worker === w) { $('rx').textContent = fmtMs(performance.now() - start); tick = requestAnimationFrame(spin); } };
+  w.postMessage(s); spin();
+  w.onmessage = (e) => { if (my !== gen) return; stopRegex(); $('rx').textContent = fmtMs(e.data.ms); $('rxm').innerHTML = `returned <b class="${e.data.r ? 'ok' : 'bad'}">${e.data.r}</b>` + (e.data.r === res ? ' · same answer' : ' · different answer (the two grammars differ)'); };
+  timer = setTimeout(() => { if (my !== gen) return; stopRegex(); $('rx').className = 'big num bad'; $('rx').textContent = 'killed at 3 s'; $('rxm').textContent = 'still running; the worker was terminated'; }, 3000);
+}
+const schedule = () => { clearTimeout(debounce); debounce = setTimeout(run, 250); };
+$('inp').addEventListener('input', schedule);
+$('atk').onclick = () => { $('inp').value = 'a'.repeat(4095) + '!'; run(); };
+$('mid').onclick = () => { $('inp').value = 'a'.repeat(26) + '!'; run(); };
+$('good').onclick = () => { $('inp').value = 'mario.rossi@example.it'; run(); };
+
+const tabs = { cf: (s) => g.codiceFiscale(s), iban: (s) => g.iban(s), tk: (s) => g.ticketCheck(s) };
+function check(k) {
+  const s = $(k).value, reps = 2000; const ok = tabs[k](s);
+  const t0 = performance.now(); for (let i = 0; i < reps; i++) tabs[k](s); const us = ((performance.now() - t0) * 1000) / reps;
+  document.querySelector(`[data-r=${k}]`).innerHTML = `<span class="${ok ? 'ok' : 'bad'}">${ok ? 'valid' : 'not valid'}</span>`;
+  document.querySelector(`[data-m=${k}]`).textContent = `${us.toFixed(1)} µs per call`;
+}
+for (const k of Object.keys(tabs)) { $(k).addEventListener('input', () => check(k)); check(k); }
+for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => {
+  for (const x of document.querySelectorAll('.tabs button')) x.setAttribute('aria-selected', x === b);
+  for (const p of document.querySelectorAll('.pane')) p.hidden = p.dataset.p !== b.dataset.t;
 };
+run();
 </script></body></html>

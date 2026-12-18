@@ -1,5 +1,7 @@
 # zero-guard
 
+**Try to hang it, live in your browser: https://zero-guard-beddatech.vercel.app**
+
 **Input validators that cannot hang your server.** Each one is a 335–604 byte WebAssembly module whose function bytes were
 written by an agent and checked by [zerolang](https://github.com/vercel-labs/zerolang)'s verifier before they run.
 
@@ -117,4 +119,4 @@ const guard = createGuard({ luhn: luhnWasm });   // pass only the modules you us
 
 ## Status
 
-0.1.0, published 18 Dec 2026 on npm as `@bedda/zero-guard`. License: Apache-2.0 (see [NOTICE](NOTICE)).
+0.1.1 (0.1.0 was published 18 Dec 2026; 0.1.1 fixes an import comment, no code change) on npm as `@bedda/zero-guard`. License: Apache-2.0 (see [NOTICE](NOTICE)).

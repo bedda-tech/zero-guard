@@ -22,7 +22,7 @@ const tooLong = (s) => typeof s !== 'string' || s.length > MAX_INPUT;
 
 /**
  * Builds the validators from module sources. Pass `WebAssembly.Module` objects (needed on Vercel Edge, where bytes cannot be
- * compiled at run time: `import luhn from 'zero-guard/wasm/luhn.wasm?module'`) or raw bytes. Defaults to the embedded bytes.
+ * compiled at run time: `import luhn from '@bedda/zero-guard/wasm/luhn.wasm?module'`) or raw bytes. Defaults to the embedded bytes.
  */
 export function createGuard(sources = embedded) {
   const cache = {};
