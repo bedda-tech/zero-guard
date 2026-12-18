@@ -47,7 +47,7 @@ footer{margin-top:1.6rem;padding-top:.8rem;border-top:1px solid var(--line);font
   <div class="lane"><h2>OWASP regex <span class="meta">(worker, killed at 3 s)</span></h2><div class="big num" id="rx">–</div><div class="meta" id="rxm"></div></div>
   <div class="lane"><h2>zero-guard <code>email()</code></h2><div class="big num" id="zg">–</div><div class="meta" id="zgm"></div></div>
 </div>
-<p class="meta">The attack string is <code>aaaa…a!</code>: it nearly matches, so the regex tries every way to split the a's before failing. Each extra <code>a</code> roughly doubles the regex time: on the build machine 27 characters took about 0.15 s and 31 about 2 s (<a href="https://github.com/bedda-tech/zero-guard/blob/master/receipts/redos.json">receipts</a>); your device will differ. zero-guard returns <code>false</code> in microseconds at every length it accepts.</p>
+<p class="meta">The attack string is <code>aaaa…a!</code>: it nearly matches, so the regex tries every way to split the a's before failing. Each extra <code>a</code> roughly doubles the regex time: on the build machine 27 characters took about 0.15 s and 31 about 2 s (<a href="https://github.com/bedda-tech/zero-guard/blob/main/receipts/redos.json">receipts</a>); your device will differ. zero-guard returns <code>false</code> in microseconds at every length it accepts.</p>
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-t="cf">Codice fiscale</button>
