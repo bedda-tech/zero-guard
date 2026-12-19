@@ -1,0 +1,15 @@
+; ms(ptr, len) -> unit code (1 ms or no unit, 2 s, 3 m, 4 h, 5 d, 6 w, 7 y) if the ASCII bytes match ms@2.1.3's parse grammar
+;   -?(\d+)?\.?\d+ *(unit)?  (case-insensitive, exact unit list in scripts/gen-ms-dfa.mjs), else 0. 1..4096 bytes. One loop, one table step per byte.
+;   The DFA (60 states) is in the data segment: class = table[CB + byte]; state = table[state * 32 + class]; answer = table[AB + state].
+01 02 7f                                    ; locals: 2 = i, 3 = s (state)
+20 01 41 01 49 04 40 41 00 0f 0b            ; if len <u 1 { return 0 }
+20 01 41 80 20 4b 04 40 41 00 0f 0b         ; if len >u 4096 { return 0 }
+41 01 21 03                                 ; s = 1 (start)
+03 40                                       ; loop
+20 00 20 02 6a 2d 00 00                     ;   c = ptr[i]
+2d 00 80 0f                                 ;   cls = table[CB + c]
+20 03 41 ff 00 71 41 05 74 6a               ;   addr = cls + ((s & 127) << 5)   (the mask is what lets the verifier bound the load)
+2d 00 00 21 03                              ;   s = table[addr]
+20 02 41 01 6a 22 02 20 01 49 0d 00         ;   i = i + 1; if i <u len continue
+0b                                          ; end loop
+20 03 2d 00 80 11 0f                        ; return table[AB + s]

@@ -1,0 +1,17 @@
+{
+  "name": "ms",
+  "inputs": 1333753,
+  "randomInputs": 1000000,
+  "exhaustiveInputs": 333753,
+  "seed": 20261219,
+  "accepted": 354056,
+  "rejected": 979697,
+  "disagreements": 0,
+  "inputsOver100Chars": 1001,
+  "explainedDifferences": {
+    "upstream_length_cap": 533
+  },
+  "samples": [],
+  "reference": "ms@2.1.3 (npm) for inputs of 100 chars or fewer; its parse() regex with the cap lifted to 4096 for every input",
+  "seconds": 12.4
+}

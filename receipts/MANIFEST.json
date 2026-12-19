@@ -2,7 +2,7 @@
   "zero": "0.13.0",
   "target": "wasm32-core",
   "profile": "zerolang-wasm32-leaf-v1",
-  "totalWasmBytes": 3992,
+  "totalWasmBytes": 6576,
   "modules": [
     {
       "module": "codice-fiscale",
@@ -144,6 +144,25 @@
       "disagreements": 0,
       "explainedDifferences": {},
       "reference": "validator.js isLuhnNumber, plus its own preconditions: only digits, at least 2"
+    },
+    {
+      "module": "ms",
+      "wasmBytes": 2584,
+      "authoredBodyBytes": 79,
+      "sha256": "420f81d59a02b451ab860e0f33d38e7c95868ac69d11fd9b4c1e733ce1f1cba6",
+      "verify": "verified",
+      "validate": "valid",
+      "loops": 1,
+      "boundedLoops": 1,
+      "memoryOps": 4,
+      "writesMemory": false,
+      "calls": 0,
+      "fuzzedInputs": 1333753,
+      "disagreements": 0,
+      "explainedDifferences": {
+        "upstream_length_cap": 533
+      },
+      "reference": "ms@2.1.3 (npm) for inputs of 100 chars or fewer; its parse() regex with the cap lifted to 4096 for every input"
     },
     {
       "module": "ticket-check",

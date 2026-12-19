@@ -50,8 +50,9 @@ the length is capped at 4096.
 | `isbn10(s)` | 9 digits + digit or `X`, mod 11 | 335 B | 103 B | validator.js `isISBN(s, 10)`: 0 disagreements |
 | `ticketShape(s)` | 6 chars of `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (every live Crowdia/ROOTS short code) | 335 B | 104 B | regex `^[A-HJ-NP-Z2-9]{6}$`: 0 disagreements |
 | `ticketCheck(s)` | same, plus a check character: `v6 = (1·v1+3·v2+5·v3+7·v4+9·v5) mod 32` | 335 B | 166 B | a JS implementation: 0 disagreements |
+| `msParse(s)` | drop-in for the parse path of `ms`: `"2 days"` → `172800000`, `undefined` if not a duration; grammar of ms@2.1.3 (weeks, leading minus), up to 4096 chars | 2,584 B (79 B of code + a 2,236 B table) | 79 B | real ms@2.1.3 on every input of ≤100 chars, and its regex with the cap lifted on all: 1,333,753 inputs (1,000,000 random + 333,753 exhaustive), 0 disagreements |
 
-All eleven modules together are 3,992 bytes. Totals, hashes and verifier verdicts: [receipts/MANIFEST.json](receipts/MANIFEST.json).
+All twelve modules together are 6,576 bytes. Totals, hashes and verifier verdicts: [receipts/MANIFEST.json](receipts/MANIFEST.json).
 A separate run feeds 1,320 sampled inputs (accepted and rejected) through `zero`'s own interpreter instead of V8: 1,320 identical results
 ([receipts/zero-interpreter-agreement.json](receipts/zero-interpreter-agreement.json)).
 
@@ -65,6 +66,34 @@ No quoted local parts, no IP literals, no non-ASCII (convert IDNs to punycode fi
 **Ticket codes.** The short codes issued today (6 characters, 32-character alphabet) carry no check character, so `ticketShape` is the check that fits
 them: it rejects a mistyped or foreign code offline, before any network call. `ticketCheck` is for codes issued *with* a check character; the odd weights are
 coprime to 32, so any single wrong character is caught. Issuing such codes means changing the code generator.
+
+## CVE-2017-20162, proven out
+
+`ms` (Vercel's own package, about 837 million npm downloads in the week before 19 Dec 2026) had a regex in `parse()` that backtracks:
+[CVE-2017-20162](https://nvd.nist.gov/vuln/detail/CVE-2017-20162) / [GHSA-w9mr-4mfr-499f](https://github.com/advisories/GHSA-w9mr-4mfr-499f), "Inefficient Regular Expression Complexity", CVSS 5.3, affects `ms < 2.0.0`.
+**Upstream is already patched**: `ms` 2.0.0 (vercel/ms PR 89) caps the input at 100 characters, and the current 2.1.3 keeps that cap. This section does not claim anyone is still exposed through current `ms`.
+It is a test of the method on a real bug: can the verified-wasm approach take the same grammar and make the slowness impossible instead of capped?
+
+`msParse(s)` is that function. The grammar is ms@2.1.3's, as a byte-at-a-time state machine: one loop, one table lookup per byte, no backtracking by construction, and
+`zero verify-wasm-leaf` proves the loop is bounded (≤4096 iterations) and every read is in bounds ([receipts/ms.verify.json](receipts/ms.verify.json)).
+`npm run bench:cve` runs the CVE's own exploit shape (`"1"` repeated, then `Q`, from the fix PR) on the last vulnerable release, ms@1.0.0, on the fixed releases, and on `msParse`
+([receipts/cve-2017-20162.json](receipts/cve-2017-20162.json), Node 25, GB10 aarch64, median of 5 rounds):
+
+| exploit string | ms@1.0.0 (vulnerable) | ms@2.1.3 (patched) | `msParse` |
+|---|---|---|---|
+| 1,000 chars | 3.65 ms | 0.008 µs (refused: over 100) | 3.4 µs (a full parse, answer `undefined`) |
+| 2,000 chars | 14.8 ms | 0.008 µs (refused) | 6.0 µs |
+| 3,000 chars | 33.2 ms | 0.008 µs (refused) | 9.5 µs |
+| **4,096 chars** | **61.8 ms** | 0.008 µs (refused) | **12.2 µs** |
+| 9,999 chars (the PR's own string) | 375.5 ms in one call | 0.007 µs (refused) | 0.018 µs (refused: over 4096) |
+
+What this shows and what it does not:
+
+- The vulnerable regex is quadratic, not exponential: 62 ms at 4,096 characters, 0.3 s at 10,000. A denial-of-service that costs the attacker one request per few hundred milliseconds of your CPU, not a hang. CVSS 5.3 is about right.
+- **The patched upstream is faster than `msParse` on these strings**, because it refuses them at 100 characters without reading them. `msParse` reads all of a 4,096-character string, in linear time (about 3 ns per byte, growing in a straight line from 1,000 to 4,096 chars), and refuses beyond 4,096, the bound the proof covers. The difference is that the time is a proof, not a cap you have to pick: you can raise the length limit without reopening the bug.
+- One intentional difference to ms@2.1.3: strings of 101 to 4,096 characters. ms@2.1.3 returns `undefined` for them by its length cap; `msParse` parses them. The differential test counts those (533 of the 1,001 long inputs it generated) and checks each against ms's own regex with the cap lifted. No other difference was found on 1,333,753 inputs ([receipts/diff-ms.json](receipts/diff-ms.json); `node test/diff-ms.mjs`, needs `ms@2.1.3` in `$REFS`). The grammar includes the traps of a case-insensitive JS regex: `ſ` (long s), `ı` and the Kelvin sign are in the noise alphabet and are rejected by both.
+- Only `parse()` is replaced. `ms(number)` formatting is untouched and still yours to use from `ms`.
+- **How it was made, honestly:** the 79 bytes of code are typed by hand like the other modules ([hex/ms.body.hex](hex/ms.body.hex)). The 2,236-byte data segment (transition table, byte classes, accepting states) is generated from the unit list by [scripts/gen-ms-dfa.mjs](scripts/gen-ms-dfa.mjs), which is a script and so breaks zerolang's "no generator between the author and the bytes" for that table. The differential test, which compares every table row against the real regex, is what covers it, not the verifier. The verifier covers the loop and the memory accesses.
 
 ## Speed (honest)
 
@@ -107,6 +136,8 @@ npm run verify           # re-pack and re-verify every module with zero (rewrite
 npm run diff             # 11 x 1,000,000 differential inputs (needs validator, ibantools, codice-fiscale-js; REFS=/dir)
 npm run agree            # sampled inputs through zero's interpreter vs V8
 npm run redos            # the table above
+npm run bench:cve        # CVE-2017-20162 table (needs ms@1.0.0, 2.0.0, 2.1.3 as npm aliases ms100, ms200, ms in $REFS)
+node test/diff-ms.mjs    # msParse vs ms@2.1.3, 1.33M inputs
 ```
 
 Vercel Edge cannot compile wasm from bytes at run time. Import the module files instead and pass them in (the import form follows Vercel's Edge docs). This is tested on the real Edge runtime: `scripts/edge-test.sh` deploys [`test/edge/`](test/edge) and `test/edge.mjs` asks it 19 cases; all 19 match Node ([`receipts/edge-runtime.json`](receipts/edge-runtime.json)). A plain-project `middleware.js` runs on the Node runtime unless it exports `config = { runtime: 'edge' }`:
@@ -119,4 +150,4 @@ const guard = createGuard({ luhn: luhnWasm });   // pass only the modules you us
 
 ## Status
 
-0.1.2 (not yet published; the published 0.1.1 still has the Edge bug below). 0.1.0 was published 18 Dec 2026, 0.1.1 fixed an import comment. **0.1.2 fixes `createGuard` on Vercel Edge:** the object a `?module` import returns on Edge fails `instanceof WebAssembly.Module`, so 0.1.1 tried to compile it as bytes and threw `Argument 0 must be a buffer source` ([`receipts/edge-runtime-before-fix.json`](receipts/edge-runtime-before-fix.json): 18 of 19 cases failed that way; the 19th is an over-length input rejected before any wasm runs). `load()` now decides by the bytes. On npm as `@bedda/zero-guard`. License: Apache-2.0 (see [NOTICE](NOTICE)).
+0.2.0 adds `msParse` (CVE-2017-20162 section above) and includes 0.1.2's Edge fix. 0.1.2 was never published; the published 0.1.1 still has the Edge bug described next. 0.1.0 was published 18 Dec 2026, 0.1.1 fixed an import comment. **0.1.2 fixes `createGuard` on Vercel Edge:** the object a `?module` import returns on Edge fails `instanceof WebAssembly.Module`, so 0.1.1 tried to compile it as bytes and threw `Argument 0 must be a buffer source` ([`receipts/edge-runtime-before-fix.json`](receipts/edge-runtime-before-fix.json): 18 of 19 cases failed that way; the 19th is an over-length input rejected before any wasm runs). `load()` now decides by the bytes. On npm as `@bedda/zero-guard`. License: Apache-2.0 (see [NOTICE](NOTICE)).

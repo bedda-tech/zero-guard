@@ -12,6 +12,7 @@ assert.ok(g.utf8(new TextEncoder().encode('ciao €😀')) && !g.utf8(Uint8Array
 assert.ok(g.gtin('4006381333931') && g.gtin('036000291452') && !g.gtin('4006381333932'));
 assert.ok(g.isbn10('0-306-40615-2') && g.isbn10('080442957X') && !g.isbn10('0306406153'));
 assert.ok(g.ticketShape('K7M2QX') && !g.ticketShape('K7M2QI') && !g.ticketShape('K7M2Q'));
+assert.equal(g.msParse('2 days'), 172800000); assert.equal(g.msParse('-.5h'), -1800000); assert.equal(g.msParse('1m s'), undefined); assert.equal(g.msParse('1'.repeat(9998) + 'Q'), undefined);
 assert.equal(g.luhn('1'.repeat(5000)), false);
 // every shipped .wasm equals the embedded bytes
 const own = createGuard(Object.fromEntries(['luhn'].map((n) => [n, readFileSync(new URL(`../wasm/${n}.wasm`, import.meta.url))])));

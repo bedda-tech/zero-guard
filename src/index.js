@@ -18,6 +18,9 @@ function upperAscii(s) {
   for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); out += c >= 97 && c <= 122 ? String.fromCharCode(c - 32) : s[i]; }
   return out;
 }
+// ms@2.1.3's unit constants, built the same way so the products are bit-identical.
+const S_ = 1000, M_ = S_ * 60, H_ = M_ * 60, D_ = H_ * 24, W_ = D_ * 7, Y_ = D_ * 365.25;
+const MS_UNIT = [0, 1, S_, M_, H_, D_, W_, Y_]; // index = the code the `ms` module returns (1 = ms or no unit)
 const tooLong = (s) => typeof s !== 'string' || s.length > MAX_INPUT;
 
 /**
@@ -51,11 +54,26 @@ export function createGuard(sources = embedded) {
     isbn10: (s) => !tooLong(s) && bool('isbn10', upperAscii(strip(s, [SPACE, HYPHEN]))),
     /** Short code of the live Crowdia / ROOTS alphabet (6 chars of ABCDEFGHJKLMNPQRSTUVWXYZ23456789). Upper case. */
     ticketShape: (s) => !tooLong(s) && bool('ticket-shape', upperAscii(s)),
+    /**
+     * Drop-in for the parse path of `ms` (ms('2 days') -> 172800000, undefined when the string is not a duration). Same grammar as ms@2.1.3,
+     * including weeks and a leading minus. CVE-2017-20162 was a backtracking regex in ms < 2.0.0; ms 2.0.0 fixed it with a length cap (10000, then 100 in 2.1.x).
+     * This one has no regex and no 100-character cap: it is linear and accepts up to 4096 bytes. Strings of 101..4096 characters that ms@2.1.3 refuses
+     * by length are parsed here.
+     */
+    msParse: (v) => {
+      const s = String(v);
+      if (s.length > MAX_INPUT) return undefined;
+      const code = run('ms').text(s);
+      if (code < 1) return undefined;
+      let e = 0;
+      for (; e < s.length; e++) { const c = s.charCodeAt(e); if (!((c >= 48 && c <= 57) || c === 45 || c === 46)) break; }
+      return parseFloat(s.slice(0, e)) * MS_UNIT[code];
+    },
     /** Short code with a check character (6th char = 1,3,5,7,9 weighted sum of the first five, mod 32). For codes issued with a check digit. */
     ticketCheck: (s) => !tooLong(s) && bool('ticket-check', upperAscii(s)),
   };
 }
 
 const guard = createGuard();
-export const { luhn, iban, codiceFiscale, e164, email, jsonDepth, jsonGuard, utf8, gtin, isbn10, ticketShape, ticketCheck } = guard;
+export const { luhn, iban, codiceFiscale, e164, email, jsonDepth, jsonGuard, utf8, gtin, isbn10, ticketShape, ticketCheck, msParse } = guard;
 export default guard;

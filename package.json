@@ -1,7 +1,7 @@
 {
   "name": "@bedda/zero-guard",
-  "version": "0.1.2",
-  "description": "Input validators written as raw WebAssembly bytes by an agent and verified by zerolang to terminate and stay in bounds: Luhn, IBAN, codice fiscale, E.164, email, JSON depth, UTF-8, GTIN, ISBN-10, ticket codes.",
+  "version": "0.2.0",
+  "description": "Input validators written as raw WebAssembly bytes by an agent and verified by zerolang to terminate and stay in bounds: Luhn, IBAN, codice fiscale, E.164, email, JSON depth, UTF-8, GTIN, ISBN-10, ticket codes, and a drop-in for ms parse (CVE-2017-20162).",
   "type": "module",
   "license": "Apache-2.0",
   "main": "./src/index.js",
@@ -34,7 +34,8 @@
     "diff": "scripts/diff-all.sh",
     "agree": "node test/zero-agree.mjs 60",
     "redos": "node bench/redos.mjs",
-    "bench": "node bench/speed.mjs"
+    "bench": "node bench/speed.mjs",
+    "bench:cve": "node bench/cve-2017-20162.mjs"
   },
   "repository": {
     "type": "git",
@@ -50,7 +51,9 @@
     "webassembly",
     "zerolang",
     "edge",
-    "vercel"
+    "vercel",
+    "ms",
+    "cve-2017-20162"
   ],
   "homepage": "https://github.com/bedda-tech/zero-guard#readme"
 }
