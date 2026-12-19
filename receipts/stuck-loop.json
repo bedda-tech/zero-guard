@@ -1,0 +1,67 @@
+{
+  "what": "zero-guard Luhn leaf with one byte changed: i = i + 1 became i = i + 0 (hex/luhn.hex line 27); the author comment still says i + 1",
+  "leaf": {
+    "file": "fixtures/stuck-loop/luhn-stuck.wasm",
+    "source": "fixtures/stuck-loop/luhn-stuck.hex",
+    "bytes": 335,
+    "sha256": "sha256:26766c4492c6abcc7d87a8d9d05400f654aae59b5f16234548bebcfd98d6ffba"
+  },
+  "v8_WebAssembly_validate": true,
+  "run_good_leaf": {
+    "file": "wasm/luhn.wasm",
+    "input": "4111111111111111",
+    "watchdog_ms": 2000,
+    "outcome": "returned",
+    "result": 1,
+    "ms": 17
+  },
+  "run_stuck_leaf": {
+    "file": "fixtures/stuck-loop/luhn-stuck.wasm",
+    "input": "4111111111111111",
+    "watchdog_ms": 2000,
+    "outcome": "hang",
+    "note": "no return after 2000 ms; watchdog terminated the worker",
+    "ms": 2004
+  },
+  "zero_verify_wasm_leaf": {
+    "ok": false,
+    "code": "unbounded-loop",
+    "message": "loop at offset 93 has no certified monotone induction variable with a wrap-safe back-edge guard",
+    "offset": 93,
+    "bytesHex": "03 40",
+    "violatedInvariant": "bounded-loops"
+  },
+  "zero_equiv": {
+    "verdict": "disagreement",
+    "claim": "the leaf and the reference disagree: hang on 2 byte(s)",
+    "kind": "hang",
+    "smallest_input_hex": "3000",
+    "stopped": "stopped (out-of-fuel, 10000000 steps)",
+    "deciding": {
+      "line": 26,
+      "text": "20 03 20 04 6a 21 03                        ; sum = sum + d"
+    },
+    "context_lines": [
+      {
+        "line": 25,
+        "text": "0b                                          ; }"
+      },
+      {
+        "line": 26,
+        "text": "20 03 20 04 6a 21 03                        ; sum = sum + d"
+      },
+      {
+        "line": 27,
+        "text": "20 02 41 00 6a 22 02 20 01 49 0d 00         ; i = i + 1; if i <u len continue"
+      }
+    ],
+    "loop_cycle_lines": [
+      "L23x4",
+      "L24x4",
+      "L25x1",
+      "L26x4",
+      "L27x7",
+      "L20x5"
+    ]
+  }
+}
