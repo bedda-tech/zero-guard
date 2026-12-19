@@ -1,0 +1,141 @@
+{
+  "runtime": "vercel",
+  "moduleIsInstanceOfWebAssemblyModule": false,
+  "cases": 19,
+  "mismatches": 0,
+  "rows": [
+    {
+      "fn": "luhn",
+      "input": "4539 5787 6362 1486",
+      "edge": true,
+      "node": true,
+      "ok": true
+    },
+    {
+      "fn": "luhn",
+      "input": "4539 5787 6362 1487",
+      "edge": false,
+      "node": false,
+      "ok": true
+    },
+    {
+      "fn": "iban",
+      "input": "it60 x054 2811 1010 0000 0123 456",
+      "edge": true,
+      "node": true,
+      "ok": true
+    },
+    {
+      "fn": "iban",
+      "input": "IT60X0542811101000000123457",
+      "edge": false,
+      "node": false,
+      "ok": true
+    },
+    {
+      "fn": "codiceFiscale",
+      "input": "RSSMRA85T10A562S",
+      "edge": true,
+      "node": true,
+      "ok": true
+    },
+    {
+      "fn": "codiceFiscale",
+      "input": "RSSMRA85T10A562X",
+      "edge": false,
+      "node": false,
+      "ok": true
+    },
+    {
+      "fn": "e164",
+      "input": "+39 333 123 4567",
+      "edge": true,
+      "node": true,
+      "ok": true
+    },
+    {
+      "fn": "e164",
+      "input": "0039333123456",
+      "edge": false,
+      "node": false,
+      "ok": true
+    },
+    {
+      "fn": "email",
+      "input": "mario.rossi+x@example.it",
+      "edge": true,
+      "node": true,
+      "ok": true
+    },
+    {
+      "fn": "email",
+      "input": "a..b@example.com",
+      "edge": false,
+      "node": false,
+      "ok": true
+    },
+    {
+      "fn": "jsonDepth",
+      "input": "{\"a\":[1,{\"b\":\"]\"}]}",
+      "edge": 3,
+      "node": 3,
+      "ok": true
+    },
+    {
+      "fn": "jsonDepth",
+      "input": "[[]",
+      "edge": -1,
+      "node": -1,
+      "ok": true
+    },
+    {
+      "fn": "gtin",
+      "input": "4006381333931",
+      "edge": true,
+      "node": true,
+      "ok": true
+    },
+    {
+      "fn": "gtin",
+      "input": "4006381333932",
+      "edge": false,
+      "node": false,
+      "ok": true
+    },
+    {
+      "fn": "isbn10",
+      "input": "0-306-40615-2",
+      "edge": true,
+      "node": true,
+      "ok": true
+    },
+    {
+      "fn": "ticketShape",
+      "input": "ABC234",
+      "edge": true,
+      "node": true,
+      "ok": true
+    },
+    {
+      "fn": "ticketShape",
+      "input": "ABC0O1",
+      "edge": false,
+      "node": false,
+      "ok": true
+    },
+    {
+      "fn": "luhn",
+      "input": "111111111111…(5000 chars)",
+      "edge": false,
+      "node": false,
+      "ok": true
+    },
+    {
+      "fn": "email",
+      "input": "aaaaaaaaaaaa…(312 chars)",
+      "edge": false,
+      "node": false,
+      "ok": true
+    }
+  ]
+}

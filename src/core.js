@@ -6,8 +6,12 @@ export const MAX_INPUT = 4096; // the verifier proves behaviour for len <= 4096
 
 const encoder = new TextEncoder();
 
+// Decide by the bytes, not by `instanceof WebAssembly.Module`: on Vercel Edge the object a `?module` import returns fails that
+// test, so the old check fell through to `new WebAssembly.Module(module)` and threw "Argument 0 must be a buffer source".
+const isBytes = (s) => ArrayBuffer.isView(s) || Object.prototype.toString.call(s) === '[object ArrayBuffer]';
+
 export function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : new WebAssembly.Module(source);
+  const module = isBytes(source) ? new WebAssembly.Module(source) : source;
   const { memory, leaf_main } = new WebAssembly.Instance(module, {}).exports;
   const heap = new Uint8Array(memory.buffer);
   return {

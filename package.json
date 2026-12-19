@@ -1,6 +1,6 @@
 {
   "name": "@bedda/zero-guard",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Input validators written as raw WebAssembly bytes by an agent and verified by zerolang to terminate and stay in bounds: Luhn, IBAN, codice fiscale, E.164, email, JSON depth, UTF-8, GTIN, ISBN-10, ticket codes.",
   "type": "module",
   "license": "Apache-2.0",

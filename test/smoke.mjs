@@ -16,4 +16,10 @@ assert.equal(g.luhn('1'.repeat(5000)), false);
 // every shipped .wasm equals the embedded bytes
 const own = createGuard(Object.fromEntries(['luhn'].map((n) => [n, readFileSync(new URL(`../wasm/${n}.wasm`, import.meta.url))])));
 assert.ok(own.luhn('79927398713'));
+// a source may be bytes (Buffer, Uint8Array, ArrayBuffer) or a compiled WebAssembly.Module (Vercel Edge `?module` imports; see test/edge)
+{
+  const buf = readFileSync(new URL('../wasm/luhn.wasm', import.meta.url));
+  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length);
+  for (const src of [buf, new Uint8Array(ab), ab, new WebAssembly.Module(buf)]) assert.ok(createGuard({ luhn: src }).luhn('79927398713') && !createGuard({ luhn: src }).luhn('79927398714'));
+}
 console.log('smoke ok');

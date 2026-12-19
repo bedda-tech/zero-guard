@@ -109,7 +109,7 @@ npm run agree            # sampled inputs through zero's interpreter vs V8
 npm run redos            # the table above
 ```
 
-Vercel Edge cannot compile wasm from bytes at run time. Import the module files instead and pass them in (the import form follows Vercel's Edge docs; this repo's tests do not run on the Edge runtime):
+Vercel Edge cannot compile wasm from bytes at run time. Import the module files instead and pass them in (the import form follows Vercel's Edge docs). This is tested on the real Edge runtime: `scripts/edge-test.sh` deploys [`test/edge/`](test/edge) and `test/edge.mjs` asks it 19 cases; all 19 match Node ([`receipts/edge-runtime.json`](receipts/edge-runtime.json)). A plain-project `middleware.js` runs on the Node runtime unless it exports `config = { runtime: 'edge' }`:
 
 ```js
 import luhnWasm from '@bedda/zero-guard/wasm/luhn.wasm?module';
@@ -119,4 +119,4 @@ const guard = createGuard({ luhn: luhnWasm });   // pass only the modules you us
 
 ## Status
 
-0.1.1 (0.1.0 was published 18 Dec 2026; 0.1.1 fixes an import comment, no code change) on npm as `@bedda/zero-guard`. License: Apache-2.0 (see [NOTICE](NOTICE)).
+0.1.2 (not yet published; the published 0.1.1 still has the Edge bug below). 0.1.0 was published 18 Dec 2026, 0.1.1 fixed an import comment. **0.1.2 fixes `createGuard` on Vercel Edge:** the object a `?module` import returns on Edge fails `instanceof WebAssembly.Module`, so 0.1.1 tried to compile it as bytes and threw `Argument 0 must be a buffer source` ([`receipts/edge-runtime-before-fix.json`](receipts/edge-runtime-before-fix.json): 18 of 19 cases failed that way; the 19th is an over-length input rejected before any wasm runs). `load()` now decides by the bytes. On npm as `@bedda/zero-guard`. License: Apache-2.0 (see [NOTICE](NOTICE)).
